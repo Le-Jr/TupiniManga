@@ -71,10 +71,13 @@ export default function Shopping() {
           <Chip label="Falta menos" selected={sort === "poucos"} onPress={() => setSort("poucos")} />
           <Chip label="Custa menos" selected={sort === "custo"} onPress={() => setSort("custo")} />
         </Wrap>
-        <View>
-          <Toggle label="Mostrar pausadas" value={paused} onChange={setPaused} />
-          <Toggle label="Mostrar a fila (futuras)" value={future} onChange={setFuture} />
-          <Toggle label="Mostrar “não comprar agora”" value={skipped} onChange={setSkipped} />
+        <View style={{ gap: 6 }}>
+          <Txt small soft>Mostrar também</Txt>
+          <Wrap>
+            <Chip label="Pausadas" selected={paused} onPress={() => setPaused(!paused)} />
+            <Chip label="Fila" selected={future} onPress={() => setFuture(!future)} />
+            <Chip label="Não comprar agora" selected={skipped} onPress={() => setSkipped(!skipped)} />
+          </Wrap>
         </View>
       </View>
 

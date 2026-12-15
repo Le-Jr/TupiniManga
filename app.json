@@ -1,23 +1,23 @@
 {
   "expo": {
-    "name": "Changing Library",
-    "slug": "changing-library",
+    "name": "TupiniManga",
+    "slug": "tupinimanga",
     "version": "1.0.0",
-    "scheme": "changinglibrary",
+    "scheme": "tupinimanga",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/images/icon.png",
-    "backgroundColor": "#F7F1E8",
+    "backgroundColor": "#141216",
     "android": {
-      "package": "com.tupinicode.changinglibrary",
+      "package": "com.tupinicode.tupinimanga",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-foreground.png",
-        "backgroundColor": "#F7F1E8"
+        "backgroundColor": "#141216"
       },
       "blockedPermissions": ["android.permission.RECORD_AUDIO"]
     },
     "ios": {
-      "bundleIdentifier": "com.tupinicode.changinglibrary",
+      "bundleIdentifier": "com.tupinicode.tupinimanga",
       "supportsTablet": true
     },
     "plugins": [
@@ -32,8 +32,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 180,
-          "backgroundColor": "#F7F1E8",
-          "dark": { "image": "./assets/images/splash-icon.png", "backgroundColor": "#171513" }
+          "backgroundColor": "#141216"
         }
       ],
       [
@@ -49,11 +48,11 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/images/icon.png",
-      "name": "Changing Library",
-      "shortName": "Library",
+      "name": "TupiniManga",
+      "shortName": "TupiniManga",
       "lang": "pt-BR",
-      "themeColor": "#F7F1E8",
-      "backgroundColor": "#F7F1E8"
+      "themeColor": "#141216",
+      "backgroundColor": "#141216"
     },
     "experiments": { "typedRoutes": true }
   }

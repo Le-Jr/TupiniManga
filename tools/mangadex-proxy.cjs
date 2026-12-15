@@ -11,7 +11,7 @@ function target({ pathname, search }) {
 async function get(url, tries = 3) {
   try {
     return await fetch(url, {
-      headers: { "User-Agent": "ChangingLibrary/1.0" },
+      headers: { "User-Agent": "TupiniManga/1.0" },
       signal: AbortSignal.timeout(15_000),
     });
   } catch (e) {

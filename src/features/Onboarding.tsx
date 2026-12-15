@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { View } from "react-native";
 import { Spines } from "../components/books";
+import { Logo } from "../components/Logo";
+import { Reveal } from "../components/motion";
 import { Button, Notice, Screen, Txt } from "../components/ui";
 import { chooseBackup, restoreBackup, startWithSeed } from "../data/actions";
 import { setOnboarded } from "../data/store";
@@ -19,8 +21,11 @@ export function Onboarding() {
   const [login, setLogin] = useState(false);
   const [error, setError] = useState<string>();
   return (
-    <Screen title="Changing Library" kanji={["漫", "画"]}>
+    <Screen kanji={["漫", "画"]} hero={null}>
       <View style={{ gap: space.lg, maxWidth: 480 }}>
+        <Reveal from="left">
+          <Logo width={300} />
+        </Reveal>
         <Spines volumes={shelf} height={72} />
         <Txt>
           O que você já tem, o que falta, o que está lendo e quanto gastou com mangás, HQs e livros.

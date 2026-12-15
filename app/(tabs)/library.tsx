@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Cover, VolumeTile } from "../../src/components/books";
+import { Cover, VolumeTile, lift } from "../../src/components/books";
 import { Button, Chip, Field, IconButton, Screen, Section, Txt, Wrap, useGrid } from "../../src/components/ui";
 import { useLibrary, useStore } from "../../src/data/store";
 import {
@@ -15,11 +15,12 @@ import {
   type CollectionType,
 } from "../../src/domain/model";
 import { search } from "../../src/domain/search";
-import { CollectionRow } from "../../src/features/rows";
-import { space } from "../../src/theme/theme";
+import { CollectionRow, Strip } from "../../src/features/rows";
+import { space, useTheme } from "../../src/theme/theme";
 
 export default function LibraryScreen() {
   const lib = useLibrary();
+  const { c } = useTheme();
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [type, setType] = useState<CollectionType>();
@@ -61,16 +62,15 @@ export default function LibraryScreen() {
           returnKeyType="search"
           clearButtonMode="while-editing"
         />
-        <Wrap>
+        <Strip>
           {(Object.keys(typeLabel) as CollectionType[]).map((t) => (
             <Chip key={t} label={typeLabel[t]} selected={type === t} onPress={() => setType(type === t ? undefined : t)} />
           ))}
-        </Wrap>
-        <Wrap>
+          <View style={{ width: 2, marginVertical: 6, backgroundColor: c.line }} />
           {(Object.keys(statusLabel) as CollectionStatus[]).map((s) => (
             <Chip key={s} label={statusLabel[s]} selected={status === s} onPress={() => setStatus(status === s ? undefined : s)} />
           ))}
-        </Wrap>
+        </Strip>
         {searchingCovers ? <Txt small soft>Buscando capas: {searchingCovers}…</Txt> : null}
       </View>
 
@@ -90,7 +90,7 @@ export default function LibraryScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`${c.title}, ${statusLabel[c.status]}, ${p.owned} de ${p.total} volumes`}
                 onPress={() => router.push({ pathname: "/collection/[id]", params: { id: c.id } })}
-                style={({ pressed }) => ({ width: grid.item, gap: 6, opacity: pressed ? 0.7 : 1 })}
+                style={(s) => [{ width: grid.item, gap: 6 }, lift(s)]}
               >
                 <Cover cover={collectionCover(lib, c)} title={c.title} width={grid.item} missing={p.owned === 0} />
                 <View>

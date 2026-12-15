@@ -1,8 +1,8 @@
-# Changing Library — App Mobile de Controle de Coleção
+# TupiniManga — App Mobile de Controle de Coleção
 
 ## Visão geral
 
-O **Changing Library** é um app mobile para controle de coleção de mangás, HQs e livros, com foco em:
+O **TupiniManga** é um app mobile para controle de coleção de mangás, HQs e livros, com foco em:
 
 - organizar coleções abertas;
 - controlar volumes adquiridos, lidos e faltantes;
@@ -518,7 +518,7 @@ Um app que permita ao usuário:
 # Resumo curto
 
 ## Nome provisório
-**Changing Library**
+**TupiniManga**
 
 ## Conceito
 App mobile de controle de coleção de mangás, HQs e livros, com visual nipônico, foco em capas, controle financeiro e sincronização em nuvem.

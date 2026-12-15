@@ -1,4 +1,4 @@
--- Changing Library — esquema do Supabase.
+-- TupiniManga — esquema do Supabase.
 -- Cole este arquivo inteiro em: Supabase > SQL Editor > New query > Run.
 -- Pode ser executado de novo sem perder dados.
 

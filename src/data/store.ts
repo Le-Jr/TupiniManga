@@ -18,6 +18,7 @@ import {
 } from "./supabase";
 import { syncOnce } from "./sync";
 
+// The app's first name: changing it would lose libraries already saved.
 const STORAGE_KEY = "changing-library/v1";
 
 export type SyncStatus = "local" | "syncing" | "ok" | "offline";

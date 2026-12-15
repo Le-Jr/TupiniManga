@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { coverUri, useStore } from "../data/store";
 import {
@@ -53,6 +53,40 @@ const GRAY = (Platform.OS === "web" ? { filter: "grayscale(1)" } : { filter: [{ 
 const thumbnail = (uri: string) =>
   uri.replace(/(covers\.openlibrary\.org\/.*)-L\.jpg$/, "$1-M.jpg").replace(/(uploads\.mangadex\.org\/.*)\.512\.jpg$/, "$1.256.jpg");
 
+/** Black and white while missing; the colour then wipes in from the left. */
+function Tint({
+  missing,
+  animated,
+  width,
+  height,
+  paper,
+  children,
+}: {
+  missing: boolean;
+  animated: boolean;
+  width: number;
+  height: number;
+  paper: string;
+  children: React.ReactNode;
+}) {
+  const still = useReducedMotion();
+  const gray = <View style={[{ flex: 1, opacity: 0.62 }, GRAY]}>{children}</View>;
+  const t = useSharedValue(missing ? 0 : 1);
+  useEffect(() => {
+    if (animated) t.value = missing || still ? Number(!missing) : withTiming(1, { duration: 750, easing: Easing.inOut(Easing.cubic) });
+  }, [animated, missing, still, t]);
+  const wipe = useAnimatedStyle(() => ({ width: t.value * width }));
+  if (!animated) return missing ? gray : <View style={{ flex: 1 }}>{children}</View>;
+  return (
+    <View style={{ flex: 1, backgroundColor: paper }}>
+      {gray}
+      <Animated.View style={[{ position: "absolute", left: 0, top: 0, bottom: 0, overflow: "hidden" }, wipe]}>
+        <View style={{ width, height }}>{children}</View>
+      </Animated.View>
+    </View>
+  );
+}
+
 export function Cover({
   cover,
   title,
@@ -60,6 +94,7 @@ export function Cover({
   borrowed,
   width,
   missing,
+  animated,
 }: {
   cover?: string;
   title: string;
@@ -68,6 +103,8 @@ export function Cover({
   borrowed?: boolean;
   width: number;
   missing?: boolean;
+  /** Colour sweeps in when the book stops missing. */
+  animated?: boolean;
 }) {
   const { c } = useTheme();
   const uri = useCoverUri(cover);
@@ -77,7 +114,7 @@ export function Cover({
   const picture = !!source && broken !== source;
   return (
     <View style={{ width, height, borderRadius: radius.cover, overflow: "hidden", backgroundColor: c.inset, borderWidth: 2, borderColor: c.ink }}>
-      <View style={[{ flex: 1 }, missing && GRAY, missing && { opacity: 0.62 }]}>
+      <Tint missing={!!missing} animated={!!animated} width={width - 4} height={height - 4} paper={c.inset}>
         {picture ? (
           <Image
             source={source}
@@ -99,7 +136,7 @@ export function Cover({
             </Text>
           </View>
         )}
-      </View>
+      </Tint>
       {number && (borrowed || !picture) ? (
         <View style={{ position: "absolute", left: -8, bottom: -2, paddingLeft: 8 + width * 0.08, paddingRight: width * 0.14 }}>
           <View style={[StyleSheet.absoluteFill, { backgroundColor: "#FFFFFF", borderWidth: 2, borderColor: "#141216", transform: [{ skewX: "-14deg" }] }]} />
@@ -147,6 +184,14 @@ export function Seal({ status, size = 26 }: { status: VolumeStatus; size?: numbe
   );
 }
 
+/** Books rise a little under the mouse and give in under the finger. */
+export function lift(s: { pressed: boolean; hovered?: boolean }): ViewStyle {
+  return {
+    transform: s.pressed ? [{ scale: 0.95 }] : s.hovered ? [{ translateY: -6 }, { rotate: "-1.2deg" }] : [],
+    ...(Platform.OS === "web" ? ({ transitionProperty: "transform", transitionDuration: "160ms" } as object) : null),
+  };
+}
+
 /** Cover + seal + "vol." caption, as used in every grid and row. */
 export function VolumeTile({
   lib,
@@ -171,7 +216,7 @@ export function VolumeTile({
       accessibilityRole="button"
       accessibilityLabel={`${title}, volume ${volume.number}, ${volumeStatusLabel[status]}`}
       onPress={onPress}
-      style={({ pressed }) => ({ width, gap: 6, opacity: pressed ? 0.7 : 1 })}
+      style={(s) => [{ width, gap: 6 }, lift(s)]}
     >
       <View>
         <Cover {...volumeArt(lib, collection, volume.number)} title={title} number={volume.number} width={width} missing={!isOwned(volume)} />

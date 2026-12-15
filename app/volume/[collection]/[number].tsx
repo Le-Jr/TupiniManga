@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Cover, CoverZoom, Seal } from "../../../src/components/books";
+import { Stamp } from "../../../src/components/motion";
 import { Button, Field, FieldRow, Heading, IconButton, Screen, Section, Toggle, Txt } from "../../../src/components/ui";
 import { updateVolume } from "../../../src/data/actions";
 import { useLibrary } from "../../../src/data/store";
@@ -55,10 +56,12 @@ function Details({ c, v, art }: { c: Collection; v: Volume; art: Art }) {
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xl }}>
         <View>
           <Pressable accessibilityRole="button" accessibilityLabel="Ampliar capa" onPress={() => setZoom(true)}>
-            <Cover {...art} title={c.title} number={v.number} width={180} missing={!owned} />
+            <Cover {...art} title={c.title} number={v.number} width={180} missing={!owned} animated />
           </Pressable>
           <View style={{ position: "absolute", right: 8, top: 8, pointerEvents: "none" }}>
-            <Seal status={status} size={44} />
+            <Stamp stamp={status}>
+              <Seal status={status} size={48} />
+            </Stamp>
           </View>
           <Button title={!art.borrowed ? "Trocar capa" : "Adicionar capa"} kind="plain" onPress={() => setPicking(true)} />
         </View>

@@ -1,4 +1,4 @@
-# Changing Library
+# TupiniManga
 
 Controle de coleção de mangás, HQs e livros: o que você tem, o que falta, o que está lendo e quanto gastou. Android primeiro, web com os mesmos dados. A especificação está em [docs.md](docs.md).
 
@@ -30,7 +30,7 @@ Sem configuração o app funciona, com os dados só no aparelho. Para ter conta 
 
 1. Crie um projeto em <https://supabase.com>.
 2. **SQL Editor → New query**: cole todo o `supabase/schema.sql` e execute.
-3. **Authentication → URL Configuration → Redirect URLs**: adicione `changinglibrary://**` e o endereço da versão web, se usar (`http://localhost:8081/**` em desenvolvimento).
+3. **Authentication → URL Configuration → Redirect URLs**: adicione `tupinimanga://**` e o endereço da versão web, se usar (`http://localhost:8081/**` em desenvolvimento).
 4. `cp .env.example .env` e preencha com a *Project URL* e a chave pública (*anon* ou *publishable*). Reinicie com `npx expo start --clear`. Para o APK, cadastre as mesmas variáveis com `npx eas-cli env:create`, porque o `.env` não vai para o build.
 5. Login com Google (opcional): **Authentication → Sign In / Providers → Google**, com um cliente OAuth do Google Cloud.
 
@@ -58,6 +58,12 @@ Esses serviços recebem apenas título, autor ou ISBN. As capas automáticas fic
 O MangaDex não atende navegadores diretamente. Na web, `npm run web` e `npm run preview` fazem a consulta pelo servidor local (`tools/mangadex-proxy.cjs`). Se publicar a versão web, leve essa rota para o seu servidor; sem ela, o app usa o Open Library. O app Android não precisa disso.
 
 Volume que falta aparece em preto e branco e ganha cor quando você compra.
+
+## Abertura
+
+A animação toca ao entrar pela página inicial (`src/components/Opening.tsx`). Um toque pula, e quem usa "reduzir movimento" no sistema vai direto ao app. O logo é desenhado em `src/components/Logo.tsx`.
+
+O app já se chamou Changing Library. As chaves de armazenamento e o formato do backup mantêm esse nome para que bibliotecas e backups antigos continuem abrindo.
 
 ## Fila
 

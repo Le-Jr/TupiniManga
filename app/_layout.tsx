@@ -7,6 +7,8 @@ import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Opening } from "../src/components/Opening";
+import { markOpened } from "../src/components/motion";
 import { Notice, Toast, Txt } from "../src/components/ui";
 import { init, useStore } from "../src/data/store";
 import { BuySheetHost } from "../src/features/BuySheet";
@@ -23,14 +25,18 @@ function Shell() {
   const ready = useStore((s) => s.ready);
   const onboarded = useStore((s) => s.meta.onboarded);
   const saveError = useStore((s) => s.saveError);
-  const signingIn = usePathname() === "/auth";
+  const path = usePathname();
+  const signingIn = path === "/auth";
+  // Only when entering by the front door, not when reloading an inner page.
+  const [opening] = useState(path === "/");
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     init().catch(() => setFailed(true));
   }, []);
   useEffect(() => {
+    if (failed || (ready && !opening)) markOpened();
     if (ready || failed) void SplashScreen.hideAsync().catch(() => {});
-  }, [ready, failed]);
+  }, [ready, failed, opening]);
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(c.bg).catch(() => {});
   }, [c.bg]);
@@ -51,6 +57,7 @@ function Shell() {
       <CollectionEditorHost />
       <BuySheetHost />
       <Toast />
+      {opening && !failed ? <Opening start={ready} /> : null}
     </View>
   );
 }

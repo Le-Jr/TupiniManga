@@ -177,7 +177,7 @@ export async function exportBackup(): Promise<void> {
     const bytes = await readCoverBytes(id);
     if (bytes) covers[id] = toBase64(bytes);
   }
-  await saveTextFile(`changing-library-${today()}.json`, writeBackup(records, covers));
+  await saveTextFile(`tupinimanga-${today()}.json`, writeBackup(records, covers));
 }
 
 export async function chooseBackup(): Promise<Backup | undefined> {

@@ -17,6 +17,7 @@ export interface Backup {
 export function writeBackup(records: Rec[], covers: Record<string, string>, now = new Date()): string {
   return JSON.stringify(
     {
+      // The app's first name, kept so every backup ever made still opens.
       app: "changing-library",
       version: 1,
       exportedAt: now.toISOString(),
@@ -131,10 +132,10 @@ export function readBackup(text: string): Backup {
   try {
     file = JSON.parse(text);
   } catch {
-    throw new Error("Este arquivo não é um backup do Changing Library.");
+    throw new Error("Este arquivo não é um backup do TupiniManga.");
   }
   if (!isObj(file) || file.app !== "changing-library" || !Array.isArray(file.records))
-    throw new Error("Este arquivo não é um backup do Changing Library.");
+    throw new Error("Este arquivo não é um backup do TupiniManga.");
   if (file.version !== 1) throw new Error("Este backup é de uma versão mais nova do app. Atualize o app primeiro.");
   const read = file.records.flatMap((r) => readRecord(r) ?? []);
   const known = new Set(read.filter((r) => r.kind === "collection").map((r) => r.id));

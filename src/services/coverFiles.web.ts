@@ -2,6 +2,7 @@
 let opening: Promise<IDBDatabase> | undefined;
 function open(): Promise<IDBDatabase> {
   opening ??= new Promise((resolve, reject) => {
+    // First name of the app; renaming it would lose saved photos.
     const req = indexedDB.open("changing-library", 1);
     req.onupgradeneeded = () => req.result.createObjectStore("covers");
     req.onsuccess = () => resolve(req.result);
