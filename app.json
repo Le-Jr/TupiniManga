@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Changing Library",
+    "slug": "changing-library",
+    "version": "1.0.0",
+    "scheme": "changinglibrary",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/images/icon.png",
+    "backgroundColor": "#F7F1E8",
+    "android": {
+      "package": "com.tupinicode.changinglibrary",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-foreground.png",
+        "backgroundColor": "#F7F1E8"
+      },
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "ios": {
+      "bundleIdentifier": "com.tupinicode.changinglibrary",
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-sharing",
+      "expo-sqlite",
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#F7F1E8",
+          "dark": { "image": "./assets/images/splash-icon.png", "backgroundColor": "#171513" }
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Para usar uma foto sua como capa de um volume.",
+          "cameraPermission": "Para fotografar a capa de um volume.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/icon.png",
+      "name": "Changing Library",
+      "shortName": "Library",
+      "lang": "pt-BR",
+      "themeColor": "#F7F1E8",
+      "backgroundColor": "#F7F1E8"
+    },
+    "experiments": { "typedRoutes": true }
+  }
+}
