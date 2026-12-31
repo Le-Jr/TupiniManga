@@ -55,7 +55,7 @@ As capas aparecem sozinhas depois que a coleção é criada (dá para desligar e
 
 Esses serviços recebem apenas título, autor ou ISBN. As capas automáticas ficam guardadas em cada aparelho e não entram no backup.
 
-O MangaDex não atende navegadores diretamente. Na web, `npm run web` e `npm run preview` fazem a consulta pelo servidor local (`tools/mangadex-proxy.cjs`). Se publicar a versão web, leve essa rota para o seu servidor; sem ela, o app usa o Open Library. O app Android não precisa disso.
+O MangaDex não atende navegadores diretamente. Na web, a consulta passa por rotas de servidor do próprio app (`app/mangadex`), que funcionam em `npm run web`, em `npm run preview` e no site publicado. O app Android fala direto com o MangaDex.
 
 Volume que falta aparece em preto e branco e ganha cor quando você compra.
 

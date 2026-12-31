@@ -46,7 +46,7 @@
     ],
     "web": {
       "bundler": "metro",
-      "output": "single",
+      "output": "server",
       "favicon": "./assets/images/icon.png",
       "name": "TupiniManga",
       "shortName": "TupiniManga",

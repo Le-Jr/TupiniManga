@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
 import { useFonts } from "expo-font";
 import { Stack, usePathname } from "expo-router";
@@ -62,7 +62,15 @@ function Shell() {
   );
 }
 
+const never = () => () => {};
+
+/** The library lives on the device, so on the web nothing is drawn by the server. */
 export default function RootLayout() {
+  const onDevice = useSyncExternalStore(never, () => true, () => false);
+  return onDevice ? <App /> : null;
+}
+
+function App() {
   const [loaded, error] = useFonts({
     Gothic: require("../assets/fonts/Gothic-Regular.ttf"),
     GothicMedium: require("../assets/fonts/Gothic-Medium.ttf"),
