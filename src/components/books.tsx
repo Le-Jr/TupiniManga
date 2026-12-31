@@ -109,6 +109,16 @@ export function Cover({
   const { c } = useTheme();
   const uri = useCoverUri(cover);
   const [broken, setBroken] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
+  // Most failures are a passing limit, so a cover gets two more chances.
+  useEffect(() => {
+    if (!broken || attempt >= 2) return;
+    const timer = setTimeout(() => {
+      setAttempt(attempt + 1);
+      setBroken(undefined);
+    }, 4000 * (attempt + 1));
+    return () => clearTimeout(timer);
+  }, [broken, attempt]);
   const height = Math.round(width * 1.45);
   const source = uri && mangadexImage(width < 150 ? thumbnail(uri) : uri);
   const picture = !!source && broken !== source;
