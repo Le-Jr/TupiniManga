@@ -14,7 +14,9 @@
         "foregroundImage": "./assets/images/adaptive-foreground.png",
         "backgroundColor": "#141216"
       },
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "ios": {
       "bundleIdentifier": "com.tupinicode.tupinimanga",
@@ -54,6 +56,15 @@
       "themeColor": "#141216",
       "backgroundColor": "#141216"
     },
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "f4a26f37-afc1-4420-a9ba-c6638b1cf44b"
+      }
+    },
+    "owner": "le-jr"
   }
 }

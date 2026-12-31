@@ -12,6 +12,7 @@
     "test": "node --experimental-strip-types tests/run.mjs",
     "check": "npm run typecheck && npm run lint && npm test",
     "export:web": "expo export --platform web",
+    "deploy:web": "expo export --platform web --clear && eas deploy --prod",
     "export:android": "expo export --platform android --output-dir dist-android",
     "preview": "expo serve --port 4173"
   },

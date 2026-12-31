@@ -14,7 +14,7 @@ npm run web        # navegador
 npm run check      # tipos, lint e testes
 ```
 
-Build web: `npm run export:web` e depois `npm run preview` (http://localhost:4173).
+Build web: `npm run export:web` e depois `npm run preview` (http://localhost:4173). Para publicar no EAS Hosting: `npm run deploy:web`.
 
 ### Android
 
