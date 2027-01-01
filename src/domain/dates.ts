@@ -22,6 +22,15 @@ export const monthShort = (month: string) => MONTHS[Number(month.slice(5, 7)) - 
 export const monthLong = (month: string) =>
   `${MONTHS_LONG[Number(month.slice(5, 7)) - 1] ?? ""} de ${month.slice(0, 4)}`;
 
+/** 2026-12 -> dezembro */
+export const monthName = (month: string) => MONTHS_LONG[Number(month.slice(5, 7)) - 1] ?? "";
+export function addMonths(month: string, n: number): string {
+  const total = Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1 + n;
+  return `${Math.floor(total / 12)}-${pad((total % 12) + 1)}`;
+}
+/** 2026-12-05 -> 5 de dez */
+export const dayShort = (iso: string) => `${Number(iso.slice(8, 10))} de ${monthShort(iso)}`;
+
 /** 2026-12-15 -> 15/12/2026 */
 export function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-");

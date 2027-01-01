@@ -69,11 +69,24 @@ O app já se chamou Changing Library. As chaves de armazenamento e o formato do 
 
 **Nova coleção** procura a obra pelo nome. “Começar depois” põe na fila, que não conta como série aberta; a ordem muda pela seta, e “Começar” tira da fila.
 
+## Lista anual de leitura
+
+A aba **Leitura** guarda o que você quer ler no ano, mês a mês: mangás e HQs volume por volume, e livros. Nada precisa estar na biblioteca.
+
+- **Cada mês é uma pilha** na prateleira do topo; toque para abrir o mês. Livros são os grossos, volumes são os finos. O sol sobe conforme a meta do ano avança.
+- **Onde cada leitura aparece:** programada, no mês escolhido; lendo, sempre no mês atual; lida, no mês em que terminou. O que passou do mês sem começar vira aviso, com um botão para trazer para o mês atual.
+- **Carimbar marca como lida.** Se for um volume da biblioteca, ele também fica lido lá, e vice-versa. Releituras não mexem no volume.
+- **Séries** entram de uma vez ou distribuídas em 1 a 4 volumes por mês.
+- **Metas** separadas para livros e para volumes, com o ritmo esperado para a data de hoje.
+- **Alterações** registra o que entrou, mudou de mês ou saiu, e as mudanças de meta.
+
+A lista sincroniza e entra no backup junto com o resto, sem mudar o `schema.sql`.
+
 ## Estrutura
 
 ```
 app/                  telas (expo-router)
-src/domain/           modelo, regras, gastos, busca e backup; sem interface
+src/domain/           modelo, regras, gastos, leitura, busca e backup; sem interface
 src/data/             armazenamento local, ações, sincronização e Supabase
 src/services/         capas e arquivos (.web.ts = versão do navegador)
 src/features/         compra, editor de coleção, capas, conta, boas-vindas
@@ -82,6 +95,6 @@ supabase/schema.sql   tabela, regras de acesso e bucket das fotos
 tests/                testes (node --test)
 ```
 
-Diferença em relação ao docs.md: em vez de uma tabela por entidade, há uma tabela `records` (um registro JSON por coleção, volume, gasto ou orçamento). É o que permite editar offline e juntar depois.
+Diferença em relação ao docs.md: em vez de uma tabela por entidade, há uma tabela `records` (um registro JSON por coleção, volume, gasto, orçamento ou leitura). É o que permite editar offline e juntar depois.
 
 As fontes em `assets/fonts` são recortes de Reggae One e Zen Kaku Gothic New, e os kanji de `src/theme/kanji.ts` vêm da Dela Gothic One (licença SIL OFL 1.1).

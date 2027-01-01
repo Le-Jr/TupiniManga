@@ -89,6 +89,58 @@ export interface Budget extends Base {
   limit: number;
 }
 
+export type ReadingStatus = "programada" | "lendo" | "lida" | "abandonada";
+
+/** One book or volume on the yearly reading list, whether or not it is owned. */
+export interface Reading extends Base {
+  kind: "reading";
+  /** Copied from the collection when linked, so it survives its deletion. */
+  title: string;
+  author: string;
+  type: CollectionType;
+  /** With `number`, the volume in the library whose state follows this one. */
+  collectionId?: string;
+  number?: number;
+  cover?: string;
+  /** Planned for: YYYY-MM, or just YYYY while it has no month. */
+  when: string;
+  /** Position among the readings planned for the same month. */
+  order: number;
+  status: ReadingStatus;
+  /** Had been read before entering the list. */
+  reread: boolean;
+  started?: string;
+  /** YYYY-MM-DD, or YYYY-MM when the day is not known. Only when "lida". */
+  finished?: string;
+  page?: number;
+  pages?: number;
+  /** 1 to 5. */
+  rating?: number;
+  notes: string;
+}
+
+/** How many to read in a year; 0 means no goal. */
+export interface Goal extends Base {
+  kind: "goal";
+  year: string;
+  /** Manga and comic volumes. */
+  comics: number;
+  books: number;
+}
+
+/** One line in the history of the yearly list. Never edited. */
+export interface PlanChange extends Base {
+  kind: "planChange";
+  /** Milliseconds. */
+  at: number;
+  year: string;
+  what: "entrou" | "mudou" | "saiu" | "abandonada" | "retomada" | "meta";
+  title: string;
+  /** Months, as in `Reading.when`; numbers when it is a goal. */
+  from?: string;
+  to?: string;
+}
+
 export type AlertKind = "duplicada" | "naoLido" | "pausada" | "abertas" | "orcamento";
 
 export interface Prefs extends Base {
@@ -113,7 +165,7 @@ export interface AutoCovers {
 }
 export const coverKey = (c: Collection) => [c.type, c.title, c.author, c.anilistId ?? ""].join("|");
 
-export type Rec = Collection | Volume | Expense | Budget | Prefs;
+export type Rec = Collection | Volume | Expense | Budget | Prefs | Reading | Goal | PlanChange;
 export type Records = Record<string, Rec>;
 
 export const PREFS_ID = "prefs";
@@ -134,6 +186,11 @@ export interface Library {
   volumes: Record<string, Record<number, Volume>>;
   expenses: Expense[];
   budgets: Budget[];
+  readings: Reading[];
+  /** year -> goal */
+  goals: Record<string, Goal>;
+  /** Newest first. */
+  planChanges: PlanChange[];
   prefs: Prefs;
   autoCovers: Record<string, AutoCovers>;
 }
@@ -141,6 +198,7 @@ export interface Library {
 /** Same id on every device, so two phones never create volume 3 twice. */
 export const volumeId = (collectionId: string, n: number) => `${collectionId}:${n}`;
 export const budgetId = (month: string) => `budget:${month}`;
+export const goalId = (year: string) => `goal:${year}`;
 
 export function blankVolume(collectionId: string, number: number): Volume {
   return {
@@ -173,6 +231,9 @@ export function buildLibrary(records: Records, autoCovers: Record<string, AutoCo
     volumes: {},
     expenses: [],
     budgets: [],
+    readings: [],
+    goals: {},
+    planChanges: [],
     prefs: defaultPrefs,
     autoCovers,
   };
@@ -185,10 +246,14 @@ export function buildLibrary(records: Records, autoCovers: Record<string, AutoCo
       (lib.volumes[r.collectionId] ??= {})[r.number] = r;
     } else if (r.kind === "expense") lib.expenses.push(r);
     else if (r.kind === "budget") lib.budgets.push(r);
+    else if (r.kind === "reading") lib.readings.push(r);
+    else if (r.kind === "goal") lib.goals[r.year] = r;
+    else if (r.kind === "planChange") lib.planChanges.push(r);
     else if (r.kind === "prefs")
       lib.prefs = { ...defaultPrefs, ...r, alerts: { ...defaultPrefs.alerts, ...r.alerts } };
   }
   lib.collections.sort(compareCollections);
+  lib.planChanges.sort((a, b) => b.at - a.at);
   return lib;
 }
 

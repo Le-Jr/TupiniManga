@@ -118,12 +118,13 @@ interface Doc {
   cover_i?: number;
   author_name?: string[];
   first_publish_year?: number;
+  number_of_pages_median?: number;
 }
 const olCover = (id: number) => `https://covers.openlibrary.org/b/id/${id}-L.jpg`;
 
 async function openLibrary(params: Record<string, string>): Promise<Doc[]> {
   const res = await getJson<{ docs: Doc[] }>(
-    `https://openlibrary.org/search.json?${query({ ...params, fields: "title,cover_i,author_name,first_publish_year" })}`,
+    `https://openlibrary.org/search.json?${query({ ...params, fields: "title,cover_i,author_name,first_publish_year,number_of_pages_median" })}`,
   );
   return res?.docs ?? [];
 }
@@ -212,6 +213,8 @@ export interface CatalogItem {
   year?: number;
   cover?: string;
   anilistId?: number;
+  /** Of a book, when the catalogue knows. */
+  pages?: number;
 }
 
 /** Stands in for AniList, which limits how often it answers. */
@@ -273,6 +276,7 @@ export async function searchCatalog(type: CollectionType, text: string): Promise
         ongoing: false,
         year: d.first_publish_year,
         cover: d.cover_i && d.cover_i > 0 ? olCover(d.cover_i) : undefined,
+        pages: type === "livro" ? d.number_of_pages_median : undefined,
       },
     ];
   });

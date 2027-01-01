@@ -17,6 +17,7 @@ type Props = Parameters<NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]>
 const ICONS: Record<string, IconName> = {
   index: "home",
   library: "library",
+  reading: "book",
   shopping: "bag",
   spending: "wallet",
   settings: "settings",

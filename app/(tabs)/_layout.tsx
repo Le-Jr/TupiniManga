@@ -20,6 +20,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: "Início" }} />
       <Tabs.Screen name="library" options={{ title: "Biblioteca" }} />
+      <Tabs.Screen name="reading" options={{ title: "Leitura" }} />
       <Tabs.Screen name="shopping" options={{ title: "Compras" }} />
       <Tabs.Screen name="spending" options={{ title: "Gastos" }} />
       <Tabs.Screen name="settings" options={{ title: "Ajustes" }} />

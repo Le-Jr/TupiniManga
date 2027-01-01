@@ -8,41 +8,21 @@ import { Button, Chip, Field, FieldRow, Heading, Notice, Screen, Section, Toggle
 import { addCollection, newCollection } from "../src/data/actions";
 import { useLibrary } from "../src/data/store";
 import { MAX_VOLUMES } from "../src/domain/backup";
-import { typeLabel, type Collection, type CollectionType, type Library } from "../src/domain/model";
+import { typeLabel, type Collection, type CollectionType } from "../src/domain/model";
 import { moneyInput, parseMoney } from "../src/domain/money";
 import { openCollections } from "../src/domain/rules";
-import { fold } from "../src/domain/search";
+import { CatalogRow, inLibrary, useCatalogSearch } from "../src/features/Catalog";
 import { openCollectionEditor } from "../src/features/CollectionEditor";
-import { releasedVolumes, searchCatalog, type CatalogItem } from "../src/services/catalog";
+import { releasedVolumes, type CatalogItem } from "../src/services/catalog";
 import { space, useTheme } from "../src/theme/theme";
-
-const already = (lib: Library, item: CatalogItem) =>
-  lib.collections.find((c) => (item.anilistId && c.anilistId === item.anilistId) || fold(c.title) === fold(item.title));
 
 export default function Add() {
   const lib = useLibrary();
   const router = useRouter();
   const [type, setType] = useState<CollectionType>("manga");
   const [text, setText] = useState("");
-  const [result, setResult] = useState<{ key: string; items?: CatalogItem[]; error?: string }>();
   const [picked, setPicked] = useState<CatalogItem>();
-  const key = `${type}|${text.trim()}`;
-  const ready = text.trim().length >= 2;
-
-  useEffect(() => {
-    if (!ready) return;
-    let live = true;
-    const timer = setTimeout(() => {
-      searchCatalog(type, text.trim()).then(
-        (items) => live && setResult({ key, items }),
-        (e: Error) => live && setResult({ key, error: e.message }),
-      );
-    }, 450);
-    return () => {
-      live = false;
-      clearTimeout(timer);
-    };
-  }, [key, ready, type, text]);
+  const { waiting, items, error } = useCatalogSearch(type, text);
 
   const manual = () =>
     openCollectionEditor({ ...newCollection(), title: text.trim(), type, status: "futura" }, (id) =>
@@ -51,8 +31,6 @@ export default function Add() {
 
   if (picked) return <Details item={picked} onBack={() => setPicked(undefined)} />;
 
-  const items = ready ? result?.items : undefined;
-  const waiting = ready && result?.key !== key;
   return (
     <Screen back title="Nova coleção" kanji={["新"]}>
       <View style={{ gap: space.lg }}>
@@ -69,38 +47,21 @@ export default function Add() {
           autoCorrect={false}
           placeholder={type === "manga" ? "Berserk, 20th Century Boys…" : type === "hq" ? "Sandman, Saga…" : "Duna, Fundação…"}
         />
-        {ready && result?.error && !waiting ? <Notice text={result.error} /> : null}
+        {error ? <Notice text={error} /> : null}
         {waiting ? <Txt soft>Procurando…</Txt> : null}
         {items && !waiting && !items.length ? <Txt soft>Nada encontrado. Tente o título original, ou cadastre à mão.</Txt> : null}
         <View style={{ gap: space.md, opacity: waiting ? 0.5 : 1 }}>
           {items?.map((item) => {
-            const has = already(lib, item);
+            const has = inLibrary(lib, item);
             return (
-              <Pressable
+              <CatalogRow
                 key={item.key}
-                accessibilityRole="button"
-                accessibilityLabel={`${item.title}${has ? ", já está na biblioteca" : ""}`}
+                item={item}
+                note={has && "Já está na biblioteca"}
                 onPress={() =>
                   has ? router.push({ pathname: "/collection/[id]", params: { id: has.id } }) : setPicked(item)
                 }
-                style={({ pressed }) => ({ flexDirection: "row", gap: space.lg, alignItems: "center", opacity: pressed ? 0.7 : 1 })}
-              >
-                <Cover cover={item.cover} title={item.title} width={72} />
-                <View style={{ flex: 1 }}>
-                  <Txt bold numberOfLines={2}>{item.title}</Txt>
-                  {item.author ? <Txt small soft numberOfLines={1}>{item.author}</Txt> : null}
-                  <Txt small soft>
-                    {[
-                      item.totalVolumes ? `${item.totalVolumes} ${item.totalVolumes === 1 ? "volume" : "volumes"}` : "",
-                      item.ongoing ? "em publicação" : "",
-                      item.year ? String(item.year) : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </Txt>
-                  {has ? <Txt small bold>Já está na biblioteca</Txt> : null}
-                </View>
-              </Pressable>
+              />
             );
           })}
         </View>

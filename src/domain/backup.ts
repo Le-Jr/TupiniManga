@@ -40,9 +40,13 @@ const int = (x: unknown, min: number, max: number) =>
 const oneOf = <T extends string>(x: unknown, options: readonly T[], fallback: T): T =>
   options.includes(x as T) ? (x as T) : fallback;
 const day = (x: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(str(x)) ? str(x) : undefined);
+const month = (x: unknown) => (/^\d{4}-(0[1-9]|1[0-2])$/.test(str(x)) ? str(x) : undefined);
+const year = (x: unknown) => (/^\d{4}$/.test(str(x)) ? str(x) : undefined);
 const cover = (x: unknown) => (/^(https:\/\/|cover:[\w-]+$)/.test(str(x)) ? str(x) : undefined);
 
 export const MAX_VOLUMES = 999;
+export const MAX_PAGES = 9999;
+export const MAX_GOAL = 999;
 
 export function readRecord(x: unknown): Rec | undefined {
   if (!isObj(x) || !str(x.id)) return undefined;
@@ -106,6 +110,50 @@ export function readRecord(x: unknown): Rec | undefined {
       const limit = cents(x.limit);
       if (limit === undefined || !/^\d{4}-\d{2}$/.test(str(x.month))) return undefined;
       return { ...base, kind: "budget", month: str(x.month), limit };
+    }
+    case "reading": {
+      const when = month(x.when) ?? year(x.when);
+      if (!str(x.title) || !when) return undefined;
+      const finished = day(x.finished) ?? month(x.finished);
+      const status = oneOf(x.status, ["programada", "lendo", "lida", "abandonada"], "programada");
+      return {
+        ...base,
+        kind: "reading",
+        title: str(x.title),
+        author: str(x.author),
+        type: oneOf(x.type, ["manga", "hq", "livro"], "manga"),
+        collectionId: str(x.collectionId) || undefined,
+        number: int(x.number, 1, MAX_VOLUMES),
+        cover: cover(x.cover),
+        when,
+        order: typeof x.order === "number" && Number.isFinite(x.order) ? x.order : 0,
+        status: status === "lida" && !finished ? "programada" : status,
+        reread: bool(x.reread),
+        started: day(x.started),
+        finished: status === "lida" ? finished : undefined,
+        page: int(x.page, 0, MAX_PAGES),
+        pages: int(x.pages, 1, MAX_PAGES),
+        rating: int(x.rating, 1, 5),
+        notes: str(x.notes),
+      };
+    }
+    case "goal": {
+      if (!year(x.year)) return undefined;
+      return { ...base, kind: "goal", year: str(x.year), comics: int(x.comics, 0, MAX_GOAL) ?? 0, books: int(x.books, 0, MAX_GOAL) ?? 0 };
+    }
+    case "planChange": {
+      const at = int(x.at, 0, 1e15);
+      if (at === undefined || !year(x.year)) return undefined;
+      return {
+        ...base,
+        kind: "planChange",
+        at,
+        year: str(x.year),
+        what: oneOf(x.what, ["entrou", "mudou", "saiu", "abandonada", "retomada", "meta"], "mudou"),
+        title: str(x.title),
+        from: str(x.from) || undefined,
+        to: str(x.to) || undefined,
+      };
     }
     case "prefs": {
       const given = isObj(x.alerts) ? x.alerts : {};

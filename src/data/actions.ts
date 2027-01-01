@@ -12,6 +12,7 @@ import {
   type Prefs,
   type Volume,
 } from "../domain/model";
+import { followVolume } from "../domain/reading";
 import { cannotConclude, normalizeVolume } from "../domain/rules";
 import { bytesFromUri, readCoverBytes } from "../services/coverFiles";
 import { pickTextFile, saveTextFile } from "../services/textFiles";
@@ -92,12 +93,15 @@ export interface VolumeOutcome {
   completed?: boolean;
 }
 
-/** The one way to change a volume; keeps the collection status honest. */
+/**
+ * The one way to change a volume; keeps the collection status honest and the
+ * yearly reading list up to date.
+ */
 export function updateVolume(collectionId: string, n: number, patch: Partial<Volume>): VolumeOutcome {
   const before = getLibrary();
   const old = getVolume(before, collectionId, n);
   const next = normalizeVolume({ ...old, ...patch });
-  put(next);
+  put(next, ...followVolume(before, old, next, today()));
   const lib = getLibrary();
   const c = lib.byId[collectionId];
   if (!c || isOwned(old) === isOwned(next)) return {};
