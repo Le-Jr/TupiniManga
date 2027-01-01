@@ -29,7 +29,14 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const syncError = useStore((s) => s.syncError);
-  const ready = /\S+@\S+\.\S+/.test(email) && password.length >= 6;
+  // Said on press: a disabled button would not explain what is missing.
+  const checkEmail = () => {
+    if (!/\S+@\S+\.\S+/.test(email)) throw new Error("Escreva o seu e-mail completo no campo abaixo.");
+  };
+  const checkFields = () => {
+    checkEmail();
+    if (password.length < 6) throw new Error("A senha precisa de pelo menos 6 caracteres.");
+  };
   return (
     <View style={{ gap: space.md }}>
       {error || syncError ? <Notice strong text={(error ?? syncError)!} /> : null}
@@ -44,12 +51,23 @@ export function LoginForm() {
         hint="Pelo menos 6 caracteres"
       />
       <Wrap>
-        <Button title="Entrar" kind="primary" disabled={busy || !ready} onPress={() => void run(() => signIn(email, password))} />
         <Button
-          title="Criar conta"
-          disabled={busy || !ready}
+          title="Entrar"
+          kind="primary"
+          disabled={busy}
           onPress={() =>
             void run(async () => {
+              checkFields();
+              await signIn(email, password);
+            })
+          }
+        />
+        <Button
+          title="Criar conta"
+          disabled={busy}
+          onPress={() =>
+            void run(async () => {
+              checkFields();
               if (!(await signUp(email, password)))
                 return "Enviamos um link para o seu e-mail. Abra-o neste aparelho para confirmar a conta.";
             })
@@ -64,7 +82,7 @@ export function LoginForm() {
         disabled={busy}
         onPress={() =>
           void run(async () => {
-            if (!/\S+@\S+\.\S+/.test(email)) throw new Error("Escreva o seu e-mail no campo acima.");
+            checkEmail();
             await sendRecovery(email);
             return "Se houver conta com este e-mail, o link chega em instantes. Abra-o neste aparelho e defina a nova senha em Ajustes.";
           })
